@@ -1,0 +1,111 @@
+{% extends 'User/user_home.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+    .wa-chat-container {
+        max-width: 500px;
+        margin: 40px auto;
+        background: #ece5dd;
+        border-radius: 10px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        display: flex;
+        flex-direction: column;
+        height: 70vh;
+        overflow: hidden;
+    }
+    .wa-chat-header {
+        background: #075e54;
+        color: #fff;
+        padding: 16px;
+        font-size: 1.2rem;
+        font-weight: 600;
+        text-align: left;
+    }
+    .wa-chat-box {
+        flex: 1;
+        padding: 20px;
+        overflow-y: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        background: #ece5dd;
+    }
+    .wa-message {
+        max-width: 70%;
+        padding: 10px 16px;
+        border-radius: 18px;
+        font-size: 1rem;
+        word-break: break-word;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+        position: relative;
+        margin-bottom: 2px;
+    }
+    .wa-message.sent {
+        align-self: flex-end;
+        background: #dcf8c6;
+        border-bottom-right-radius: 4px;
+    }
+    .wa-message.received {
+        align-self: flex-start;
+        background: #fff;
+        border-bottom-left-radius: 4px;
+    }
+    .wa-chat-form {
+        display: flex;
+        background: #f7f7f7;
+        padding: 12px 16px;
+        border-top: 1px solid #ddd;
+    }
+    .wa-chat-form input[type="text"] {
+        flex: 1;
+        border: none;
+        border-radius: 20px;
+        padding: 10px 16px;
+        font-size: 1rem;
+        outline: none;
+        margin-right: 10px;
+        background: #fff;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+    }
+    .wa-chat-form button {
+        background: #25d366;
+        color: #fff;
+        border: none;
+        border-radius: 50%;
+        width: 40px;
+        height: 40px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        cursor: pointer;
+        transition: background 0.2s;
+    }
+    .wa-chat-form button:hover {
+        background: #128c7e;
+    }
+</style>
+
+<div class="wa-chat-container">
+    <div class="wa-chat-header">
+        Chat with {{ seller.name }}
+    </div>
+    <div class="wa-chat-box">
+        {% for msg in messages %}
+            <div class="wa-message {% if msg.sender == request.user %}sent{% else %}received{% endif %}">
+                {{ msg.message }}
+            </div>
+        {% endfor %}
+    </div>
+    {% if room and room.id %}
+<form class="wa-chat-form" method="POST" action="{% url 'send_message' room.id %}">
+    {% csrf_token %}
+    <input type="text" name="message" placeholder="Type a message" required>
+    <button type="submit">➤</button>
+</form>
+{% else %}
+<p style="text-align:center;color:red;">Chat not initialized</p>
+{% endif %}
+</div>
+{% endblock %}

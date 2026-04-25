@@ -1,0 +1,889 @@
+{% extends 'User/user_home.html' %}
+
+{% block content %}
+<style>
+    .detail-section {
+        padding: 40px 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .back-button {
+        max-width: 1200px;
+        margin: 0 auto 30px;
+    }
+
+    .back-link {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        color: #667eea;
+        text-decoration: none;
+        font-weight: 600;
+        transition: all 0.3s ease;
+        padding: 10px 15px;
+        border-radius: 6px;
+    }
+
+    .back-link:hover {
+        background: rgba(102, 126, 234, 0.1);
+        transform: translateX(-5px);
+    }
+
+    .detail-container {
+        max-width: 1200px;
+        margin: 0 auto;
+        background: white;
+        border-radius: 12px;
+        overflow: hidden;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.15);
+    }
+
+    .detail-header {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        padding: 30px;
+        color: white;
+    }
+
+    .detail-header h2 {
+        margin: 0;
+        font-size: 2em;
+        font-weight: 700;
+    }
+
+    .detail-content {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 40px;
+        padding: 40px;
+    }
+
+    .product-image-section {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: #f8f9fa;
+        border-radius: 12px;
+        padding: 30px;
+        min-height: 400px;
+    }
+
+    .product-image-section img {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 8px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .product-image-section .no-image {
+        text-align: center;
+        color: #bdc3c7;
+    }
+
+    .product-image-section .no-image .icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+    }
+
+    .info-section {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .info-group {
+        margin-bottom: 30px;
+        padding-bottom: 30px;
+        border-bottom: 2px solid #ecf0f1;
+    }
+
+    .info-group:last-child {
+        border-bottom: none;
+        margin-bottom: 0;
+        padding-bottom: 0;
+    }
+
+    .info-group h3 {
+        color: #667eea;
+        font-size: 1.2em;
+        font-weight: 700;
+        margin: 0 0 20px 0;
+    }
+
+    .info-item {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 12px 0;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .info-item:last-child {
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #34495e;
+        font-size: 0.95em;
+    }
+
+    .info-value {
+        color: #2c3e50;
+        font-weight: 500;
+        font-size: 1em;
+    }
+
+    .price-display {
+        display: inline-block;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 15px 30px;
+        border-radius: 8px;
+        font-size: 1.8em;
+        font-weight: 700;
+        margin-top: 10px;
+    }
+
+    .condition-badge {
+        display: inline-block;
+        background: #e8f4f8;
+        color: #0984e3;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-size: 0.9em;
+        font-weight: 600;
+    }
+
+    .description-box {
+        background: #f8f9fa;
+        padding: 20px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+    }
+
+    .description-box p {
+        margin: 0;
+        color: #34495e;
+        line-height: 1.6;
+    }
+
+    .seller-section {
+        background: linear-gradient(135deg, #f5f7fa 0%, #e8ebed 100%);
+        padding: 40px;
+        margin-top: 40px;
+        border-radius: 12px;
+    }
+
+    .seller-section h3 {
+        color: #2c3e50;
+        font-size: 1.5em;
+        font-weight: 700;
+        margin: 0 0 30px 0;
+    }
+
+    .seller-card {
+        background: white;
+        padding: 30px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        display: grid;
+        grid-template-columns: auto 1fr;
+        gap: 30px;
+        align-items: start;
+    }
+
+    .seller-image {
+        width: 150px;
+        height: 150px;
+        border-radius: 12px;
+        overflow: hidden;
+        background: #ecf0f1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+    }
+
+    .seller-image img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .seller-image .no-image {
+        font-size: 50px;
+        color: #bdc3c7;
+    }
+
+    .seller-info {
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .seller-name {
+        font-size: 1.5em;
+        font-weight: 700;
+        color: #2c3e50;
+        margin: 0;
+    }
+
+    .seller-contact {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .contact-item {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        color: #34495e;
+        font-weight: 500;
+    }
+
+    .contact-icon {
+        color: #667eea;
+        font-size: 1.2em;
+    }
+
+    .seller-address {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+        color: #34495e;
+        line-height: 1.6;
+    }
+
+    .error-section {
+        text-align: center;
+        padding: 60px 20px;
+        color: #e74c3c;
+        font-size: 1.2em;
+    }
+
+    .error-icon {
+        font-size: 80px;
+        margin-bottom: 20px;
+    }
+
+    .action-buttons {
+        display: flex;
+        gap: 15px;
+        margin-top: 25px;
+        flex-wrap: wrap;
+    }
+
+    .btn-action {
+        flex: 1;
+        min-width: 150px;
+        padding: 14px 25px;
+        border: none;
+        border-radius: 8px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 1em;
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+
+    .btn-contact {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .btn-contact:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-requested {
+        background: #27ae60;
+        color: white;
+        cursor: not-allowed;
+    }
+
+    .btn-requested:hover {
+        transform: none;
+        box-shadow: none;
+    }
+
+    .btn-wishlist-detail {
+        background: white;
+        color: #e74c3c;
+        border: 2px solid #e74c3c;
+    }
+
+    .btn-wishlist-detail:hover {
+        background: #ffe6e6;
+        transform: translateY(-2px);
+    }
+
+    .btn-wishlist-detail.active {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .btn-wishlist-detail.active:hover {
+        background: #c0392b;
+    }
+
+    /* Modal Styles */
+    .modal {
+        display: none;
+        position: fixed;
+        z-index: 10000;
+        left: 0;
+        top: 0;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(0, 0, 0, 0.5);
+        animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+        background-color: white;
+        margin: 10% auto;
+        padding: 30px;
+        border-radius: 12px;
+        width: 90%;
+        max-width: 600px;
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.3);
+        animation: slideUp 0.3s ease;
+    }
+
+    .modal-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 2px solid #ecf0f1;
+    }
+
+    .modal-header h2 {
+        margin: 0;
+        color: #2c3e50;
+    }
+
+    .close-btn {
+        background: none;
+        border: none;
+        font-size: 28px;
+        cursor: pointer;
+        color: #7f8c8d;
+        transition: color 0.3s ease;
+    }
+
+    .close-btn:hover {
+        color: #2c3e50;
+    }
+
+    .form-group {
+        margin-bottom: 20px;
+    }
+
+    .form-group label {
+        display: block;
+        font-weight: 600;
+        color: #34495e;
+        margin-bottom: 8px;
+    }
+
+    .form-group textarea,
+    .form-group input {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #bdc3c7;
+        border-radius: 6px;
+        font-family: inherit;
+        font-size: 1em;
+        transition: all 0.3s ease;
+    }
+
+    .form-group textarea:focus,
+    .form-group input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .form-group textarea {
+        resize: vertical;
+        min-height: 120px;
+    }
+
+    .modal-footer {
+        display: flex;
+        gap: 10px;
+        margin-top: 25px;
+        justify-content: flex-end;
+    }
+
+    .btn-submit {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+    }
+
+    .btn-cancel-modal {
+        background: #ecf0f1;
+        color: #2c3e50;
+        padding: 12px 30px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-cancel-modal:hover {
+        background: #d5dbdb;
+    }
+
+    @media (max-width: 768px) {
+        .detail-content {
+            grid-template-columns: 1fr;
+        }
+
+        .seller-card {
+            grid-template-columns: 1fr;
+        }
+
+        .seller-image {
+            width: 100%;
+            height: 200px;
+        }
+
+        .action-buttons {
+            flex-direction: column;
+        }
+
+        .btn-action {
+            width: 100%;
+        }
+    }
+</style>
+
+<div class="detail-section">
+    {% if error %}
+        <div class="detail-container">
+            <div class="error-section">
+                <div class="error-icon">❌</div>
+                <p>{{ error }}</p>
+                <a href="{% url 'user_view_products' %}" class="back-link">← Back to Products</a>
+            </div>
+        </div>
+    {% else %}
+        <div class="back-button">
+            <a href="{% url 'user_view_products' %}" class="back-link">← Back to Products</a>
+        </div>
+
+        <div class="detail-container">
+            <div class="detail-header">
+                <h2>{{ product.brand }} {{ product.model_name }}</h2>
+            </div>
+
+            <div class="detail-content">
+                <!-- Product Image -->
+                <div class="product-image-section">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.brand }} {{ product.model_name }}">
+                    {% else %}
+                        <div class="no-image">
+                            <div class="icon">📱</div>
+                            <p>No image available</p>
+                        </div>
+                    {% endif %}
+                </div>
+
+                <!-- Product Info -->
+                <div class="info-section">
+                    <!-- Specifications -->
+                    <div class="info-group">
+                        <h3>📋 Specifications</h3>
+                        
+                        <div class="info-item">
+                            <span class="info-label">Condition:</span>
+                            <span class="condition-badge">{{ product.condition }}</span>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="info-label">RAM:</span>
+                            <span class="info-value">{{ product.ram_gb }} GB</span>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="info-label">Storage:</span>
+                            <span class="info-value">{{ product.storage_gb }} GB</span>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="info-label">Battery Health:</span>
+                            <span class="info-value">{{ product.battery_health }}%</span>
+                        </div>
+
+                        <div class="info-item">
+                            <span class="info-label">Device Age:</span>
+                            <span class="info-value">{{ product.age_years }} {% if product.age_years == 1 %}Year{% else %}Years{% endif %}</span>
+                        </div>
+                    </div>
+
+                    <!-- Pricing -->
+                    <div class="info-group">
+                        <h3>💰 Pricing</h3>
+                        
+                        <div class="info-item">
+                            <span class="info-label">Original Price:</span>
+                            <span class="info-value">₹ {{ product.original_price|floatformat:0 }}</span>
+                        </div>
+
+                        <div>
+                            <span class="info-label">Estimated Price:</span>
+                            <div class="price-display">₹ {{ product.predicted_price|floatformat:2 }}</div>
+                        </div>
+                    </div>
+
+                    <!-- Description -->
+                    {% if product.description %}
+                        <div class="info-group">
+                            <h3>📝 Description</h3>
+                            <div class="description-box">
+                                <p>{{ product.description }}</p>
+                            </div>
+                        </div>
+                    {% endif %}
+
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        {% if purchase_request %}
+                            <button type="button" class="btn-action btn-requested" disabled title="Purchase request already sent">✅ Requested ({{ purchase_request.get_status_display }})</button>
+                        {% else %}
+                            <button type="button" class="btn-action btn-contact" onclick="showPurchaseRequestModal({{ product.id }}, '{{ product.brand }} {{ product.model_name }}')">🛒 Send Purchase Request</button>
+                        {% endif %}
+                        <button type="button" class="btn-action btn-wishlist-detail wishlist-btn-detail" data-product-id="{{ product.id }}" title="Add to Wishlist">
+                            ♥ Wishlist
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seller Information -->
+            <div class="seller-section">
+                <h3>👤 Seller Information</h3>
+                <div class="seller-card">
+                    <div class="seller-image">
+                        {% if seller.image %}
+                            <img src="{{ seller.image.url }}" alt="{{ seller.name }}">
+                        {% else %}
+                            <div class="no-image">👤</div>
+                        {% endif %}
+                    </div>
+
+                    <div class="seller-info">
+                        <h4 class="seller-name">{{ seller.name }}</h4>
+                        
+                        <div class="seller-contact">
+                            <div class="contact-item">
+                                <span class="contact-icon">📧</span>
+                                <span>{{ seller.email }}</span>
+                            </div>
+                            
+                            <div class="contact-item">
+                                <span class="contact-icon">📱</span>
+                                <span>{{ seller.phone }}</span>
+                            </div>
+                        </div>
+
+                        <div class="seller-address">
+                            <strong>📍 Address:</strong><br>
+                            {{ seller.address }}
+                        </div>
+                        <div class="seller-contact">
+    
+                        <div class="contact-item">
+                            <span class="contact-icon">📧</span>
+                            <span>{{ seller.email }}</span>
+                        </div>
+
+                        <div class="contact-item">
+                            <span class="contact-icon">📱</span>
+                            <span>{{ seller.phone }}</span>
+                        </div>
+
+                        <!-- Chat Button -->
+                       <!-- Chat Button -->
+                    {% if user.is_authenticated %}
+                        {% if user.usertype == "customer" %}
+                            <div style="margin-top:15px;">
+                                <a href="{% url 'customer_chat' product.id %}"
+                                style="display:inline-block;
+                                        padding:10px 20px;
+                                        background:#667eea;
+                                        color:white;
+                                        border-radius:6px;
+                                        text-decoration:none;
+                                        font-weight:600;">
+                                    💬 Chat with Seller
+                                </a>
+                            </div>
+                        {% endif %}
+                    {% else %}
+                        <div style="margin-top:15px;">
+                            <a href="{% url 'login_view' %}"
+                            style="display:inline-block;
+                                    padding:10px 20px;
+                                    background:#667eea;
+                                    color:white;
+                                    border-radius:6px;
+                                    text-decoration:none;
+                                    font-weight:600;">
+                                💬 Login to Chat
+                            </a>
+                        </div>
+                    {% endif %}
+
+                    </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<!-- Purchase Request Modal -->
+<div id="purchaseRequestModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2>🛒 Send Purchase Request</h2>
+            <button type="button" class="close-btn" onclick="closePurchaseRequestModal()">&times;</button>
+        </div>
+        <form id="purchaseRequestForm" method="POST">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="product_info">Product:</label>
+                <input type="text" id="product_info" readonly style="background: #f8f9fa;">
+            </div>
+
+            <div class="form-group">
+                <label for="message">Message to Seller (Optional):</label>
+                <textarea id="message" name="message" placeholder="Add a message for the seller (e.g., negotiations, delivery preferences)..."></textarea>
+            </div>
+
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel-modal" onclick="closePurchaseRequestModal()">Cancel</button>
+                <button type="submit" class="btn-submit">Send Request</button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+    let currentProductId = null;
+
+    // Purchase Request Modal Functions
+    function showPurchaseRequestModal(productId, productName) {
+        currentProductId = productId;
+        document.getElementById('product_info').value = productName;
+        document.getElementById('purchaseRequestForm').action = `/send_purchase_request/${productId}/`;
+        document.getElementById('purchaseRequestModal').style.display = 'block';
+    }
+
+    function closePurchaseRequestModal() {
+        document.getElementById('purchaseRequestModal').style.display = 'none';
+        document.getElementById('purchaseRequestForm').reset();
+    }
+
+    // Close modal when clicking outside
+    window.onclick = function(event) {
+        const modal = document.getElementById('purchaseRequestModal');
+        if (event.target == modal) {
+            modal.style.display = 'none';
+        }
+    }
+
+    // Handle form submission
+    document.getElementById('purchaseRequestForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const formData = new FormData(this);
+        const productId = currentProductId;
+
+        fetch(`/send_purchase_request/${productId}/`, {
+            method: 'POST',
+            body: formData,
+            headers: {
+                'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                showNotification('✅ Purchase request sent successfully!');
+                closePurchaseRequestModal();
+            } else if (data.status === 'info') {
+                showNotification('ℹ️ ' + data.message);
+                closePurchaseRequestModal();
+            } else {
+                showNotification('❌ Error: ' + data.message);
+            }
+        })
+        .catch(error => {
+            console.error('Error:', error);
+            showNotification('❌ An error occurred');
+        });
+    });
+
+    // Wishlist button functionality for product detail page
+    const wishlistBtn = document.querySelector('.wishlist-btn-detail');
+    const productId = wishlistBtn.getAttribute('data-product-id');
+    
+    // Check if product is in wishlist on page load
+    checkWishlist(productId, wishlistBtn);
+    
+    // Add click handler
+    wishlistBtn.addEventListener('click', function(e) {
+        e.preventDefault();
+        if (wishlistBtn.classList.contains('active')) {
+            removeFromWishlist(productId, wishlistBtn);
+        } else {
+            addToWishlist(productId, wishlistBtn);
+        }
+    });
+
+    function checkWishlist(productId, btn) {
+        fetch(`/is_in_wishlist/${productId}/`)
+            .then(response => response.json())
+            .then(data => {
+                if (data.in_wishlist) {
+                    btn.classList.add('active');
+                    btn.title = 'Remove from Wishlist';
+                } else {
+                    btn.classList.remove('active');
+                    btn.title = 'Add to Wishlist';
+                }
+            })
+            .catch(error => console.error('Error:', error));
+    }
+
+    function addToWishlist(productId, btn) {
+        fetch(`/add_to_wishlist/${productId}/`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success' || data.status === 'info') {
+                btn.classList.add('active');
+                btn.title = 'Remove from Wishlist';
+                showNotification('Added to Wishlist! ❤️');
+            } else if (data.status === 'error' && data.message === 'Please login to add to wishlist') {
+                window.location.href = '/login_view';
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+
+    function removeFromWishlist(productId, btn) {
+        fetch(`/remove_from_wishlist/${productId}/`, {
+            method: 'GET',
+            headers: {
+                'Content-Type': 'application/json',
+            }
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.status === 'success') {
+                btn.classList.remove('active');
+                btn.title = 'Add to Wishlist';
+                showNotification('Removed from Wishlist');
+            }
+        })
+        .catch(error => console.error('Error:', error));
+    }
+
+    function showNotification(message) {
+        const notification = document.createElement('div');
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 6px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            z-index: 10000;
+            font-weight: 600;
+            animation: slideIn 0.3s ease;
+        `;
+        notification.textContent = message;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.style.animation = 'slideOut 0.3s ease';
+            setTimeout(() => notification.remove(), 300);
+        }, 3000);
+    }
+
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+        }
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        @keyframes slideUp {
+            from {
+                transform: translateY(30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+    `;
+    document.head.appendChild(style);
+</script>
+
+{% endblock %}

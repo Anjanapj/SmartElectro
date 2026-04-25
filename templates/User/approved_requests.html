@@ -1,0 +1,43 @@
+{% extends 'User/user_home.html' %}
+{% block content %}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">✅ Approved Purchase Requests</h2>
+
+    {% if approved_requests %}
+        <div class="row">
+            {% for req in approved_requests %}
+            <div class="col-md-6 mb-4">
+                <div class="card shadow p-3">
+                    
+                    <h4>{{ req.product.brand }} {{ req.product.model_name }}</h4>
+                    
+                    <p><strong>Price:</strong> ₹{{ req.product.predicted_price }}</p>
+                    <p><strong>RAM:</strong> {{ req.product.ram_gb }} GB</p>
+                    <p><strong>Storage:</strong> {{ req.product.storage_gb }} GB</p>
+                    <p><strong>Condition:</strong> {{ req.product.condition }}</p>
+
+                    <p>
+                        <span class="badge bg-success">
+                            {{ req.get_status_display }}
+                        </span>
+                    </p>
+
+                    <!-- PAYMENT BUTTON -->
+                    <a href="{% url 'payment_page' req.id %}" class="btn btn-success">
+                        💳 Proceed to Payment
+                    </a>
+
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="text-center">
+            <h4>No Approved Requests Yet</h4>
+            <p>Once seller accepts your request, it will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

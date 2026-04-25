@@ -1,0 +1,64 @@
+{% extends 'index.html' %}
+{% block content %}
+  {% if msg %}
+        <script>
+          alert('{{ msg }}')
+        </script>
+        {% endif %}
+
+
+        {% if messages %}
+        {% for i in messages %}
+        <script>
+          alert('{{ i }}')
+        </script>
+        {% endfor %}
+        {% endif %}
+<br><BR><BR><BR><BR>
+
+<!-- Login Section -->
+<section style="padding:50px 0;">
+    <div class="container">
+        <div class="row justify-content-center align-items-center">
+
+           
+
+            <!-- Login Form -->
+            <div class="col-lg-5">
+                <div class="card shadow p-4">
+                    <h4 class="text-center mb-4">Login</h4>
+
+                    <form method="post">
+                        {% csrf_token %}
+
+                        <div class="mb-3">
+                            <input type="text"
+                                   class="form-control"
+                                   name="username"
+                                   placeholder="Username"
+                                   required>
+                        </div>
+
+                        <div class="mb-3">
+                            <input type="password"
+                                   class="form-control"
+                                   name="password"
+                                   placeholder="Password"
+                                   required>
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary px-4">
+                                Login
+                            </button>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+{% endblock %}

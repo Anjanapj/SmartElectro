@@ -1,0 +1,453 @@
+{% extends 'Seller/seller_home.html' %}
+
+{% block content %}
+<style>
+    .requests-section {
+        padding: 40px 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 50px;
+        padding-bottom: 30px;
+        border-bottom: 3px solid #2c3e50;
+    }
+
+    .section-header h2 {
+        font-size: 2.5em;
+        color: #2c3e50;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .section-header p {
+        color: #7f8c8d;
+        font-size: 1.1em;
+        margin-top: 10px;
+        font-weight: 300;
+    }
+
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 20px;
+        max-width: 1000px;
+        margin: -30px auto 40px;
+        padding: 0 10px;
+    }
+
+    .stat-card {
+        background: white;
+        padding: 20px;
+        border-radius: 12px;
+        text-align: center;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border-top: 4px solid #667eea;
+    }
+
+    .stat-number {
+        font-size: 2.5em;
+        font-weight: 700;
+        color: #667eea;
+        margin: 0;
+    }
+
+    .stat-label {
+        color: #7f8c8d;
+        font-size: 0.9em;
+        margin-top: 5px;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+        max-width: 1000px;
+        margin-left: auto;
+        margin-right: auto;
+    }
+
+    .tab-btn {
+        padding: 12px 25px;
+        border: 2px solid #bdc3c7;
+        background: white;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        color: #34495e;
+        transition: all 0.3s ease;
+    }
+
+    .tab-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+    }
+
+    .tab-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-color: transparent;
+    }
+
+    .requests-container {
+        max-width: 1000px;
+        margin: 0 auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .request-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        border-left: 5px solid #667eea;
+        transition: all 0.3s ease;
+    }
+
+    .request-card:hover {
+        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
+        transform: translateY(-2px);
+    }
+
+    .request-card.pending {
+        border-left-color: #f39c12;
+    }
+
+    .request-card.accepted {
+        border-left-color: #27ae60;
+    }
+
+    .request-card.rejected {
+        border-left-color: #e74c3c;
+    }
+
+    .request-header {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 20px;
+        align-items: start;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #ecf0f1;
+    }
+
+    .product-info h3 {
+        margin: 0 0 10px 0;
+        color: #2c3e50;
+        font-size: 1.3em;
+    }
+
+    .product-specs {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 10px;
+        margin-top: 10px;
+    }
+
+    .spec-item {
+        font-size: 0.9em;
+        color: #7f8c8d;
+    }
+
+    .spec-label {
+        font-weight: 600;
+        color: #34495e;
+    }
+
+    .status-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85em;
+        text-transform: uppercase;
+    }
+
+    .status-pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .status-accepted {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .status-rejected {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    .request-body {
+        margin-bottom: 20px;
+    }
+
+    .message-box {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        border-left: 4px solid #667eea;
+        color: #34495e;
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+
+    .message-empty {
+        color: #7f8c8d;
+        font-style: italic;
+        font-size: 0.9em;
+    }
+
+    .customer-info {
+        background: #f8f9fa;
+        padding: 15px;
+        border-radius: 8px;
+        margin: 15px 0;
+    }
+
+    .customer-info strong {
+        color: #34495e;
+    }
+
+    .customer-details {
+        font-size: 0.9em;
+        color: #7f8c8d;
+        margin-top: 8px;
+    }
+
+    .request-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 15px;
+        padding-top: 15px;
+        border-top: 1px solid #ecf0f1;
+    }
+
+    .request-date {
+        font-size: 0.85em;
+        color: #7f8c8d;
+    }
+
+    .request-actions {
+        display: flex;
+        gap: 10px;
+    }
+
+    .btn-action {
+        padding: 10px 20px;
+        border: none;
+        border-radius: 6px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 0.9em;
+        transition: all 0.3s ease;
+    }
+
+    .btn-accept {
+        background: #27ae60;
+        color: white;
+    }
+
+    .btn-accept:hover {
+        background: #229954;
+    }
+
+    .btn-reject {
+        background: #e74c3c;
+        color: white;
+    }
+
+    .btn-reject:hover {
+        background: #c0392b;
+    }
+
+    .btn-action:disabled {
+        background: #bdc3c7;
+        cursor: not-allowed;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .empty-icon {
+        font-size: 60px;
+        margin-bottom: 15px;
+    }
+
+    .empty-state h3 {
+        color: #2c3e50;
+        margin: 0 0 10px 0;
+    }
+
+    .empty-state p {
+        color: #7f8c8d;
+        margin: 0;
+    }
+
+    @media (max-width: 768px) {
+        .request-header {
+            grid-template-columns: 1fr;
+        }
+
+        .stats-grid {
+            margin: 20px auto 30px;
+        }
+
+        .requests-container {
+            margin: 0 10px;
+        }
+    }
+</style>
+
+<div class="requests-section">
+    <div class="section-header">
+        <h2>🛍️ Purchase Requests</h2>
+        <p>Manage customer purchase inquiries for your products</p>
+    </div>
+
+    {% if error %}
+        <div class="empty-state">
+            <div class="empty-icon">❌</div>
+            <h3>Error</h3>
+            <p>{{ error }}</p>
+        </div>
+    {% elif purchase_requests %}
+        <!-- Statistics -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <p class="stat-number">{{ purchase_requests.count }}</p>
+                <p class="stat-label">Total Requests</p>
+            </div>
+            <div class="stat-card" style="border-top-color: #f39c12;">
+                <p class="stat-number" style="color: #f39c12;">{{ pending_count }}</p>
+                <p class="stat-label">Pending</p>
+            </div>
+            <div class="stat-card" style="border-top-color: #27ae60;">
+                <p class="stat-number" style="color: #27ae60;">{{ accepted_count }}</p>
+                <p class="stat-label">Accepted</p>
+            </div>
+            <div class="stat-card" style="border-top-color: #e74c3c;">
+                <p class="stat-number" style="color: #e74c3c;">{{ rejected_count }}</p>
+                <p class="stat-label">Rejected</p>
+            </div>
+        </div>
+
+        <div class="filter-tabs">
+            <button class="tab-btn active" onclick="filterRequests('all')">All Requests</button>
+            <button class="tab-btn" onclick="filterRequests('requested')">⏳ Pending</button>
+            <button class="tab-btn" onclick="filterRequests('accepted')">✅ Accepted</button>
+            <button class="tab-btn" onclick="filterRequests('rejected')">❌ Rejected</button>
+        </div>
+
+        <div class="requests-container">
+            {% for request in purchase_requests %}
+            <div class="request-card {{ request.status }}" data-status="{{ request.status }}">
+                <div class="request-header">
+                    <div class="product-info">
+                        <h3>{{ request.product.brand }} {{ request.product.model_name }}</h3>
+                        <div class="product-specs">
+                            <div class="spec-item"><span class="spec-label">Price:</span> ₹{{ request.product.predicted_price }}</div>
+                            <div class="spec-item"><span class="spec-label">RAM:</span> {{ request.product.ram_gb }}GB</div>
+                            <div class="spec-item"><span class="spec-label">Storage:</span> {{ request.product.storage_gb }}GB</div>
+                        </div>
+                    </div>
+                    <div>
+                        <span class="status-badge status-{{ request.status }}">{{ request.get_status_display }}</span>
+                    </div>
+                </div>
+
+                {% if request.message %}
+                    <div class="request-body">
+                        <strong style="color: #34495e;">Customer's Message:</strong>
+                        <div class="message-box">{{ request.message }}</div>
+                    </div>
+                {% endif %}
+
+                <div class="customer-info">
+                    <strong>👤 Customer Details:</strong>
+                    <div class="customer-details">
+                        <div><strong>Name:</strong> {{ request.customer.name }}</div>
+                        <div><strong>Email:</strong> {{ request.customer.email }}</div>
+                        <div><strong>Phone:</strong> {{ request.customer.phone }}</div>
+                        <div><strong>Address:</strong> {{ request.customer.address }}</div>
+                    </div>
+                </div>
+
+                <div class="request-footer">
+                    <div class="request-date">
+                        📅 Received on: {{ request.created_at|date:"d M Y, H:i" }}
+                    </div>
+                    <div class="request-actions">
+                        {% if request.status == 'requested' %}
+                            <form method="POST" action="{% url 'update_purchase_request' request.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="accepted">
+                                <button type="submit" class="btn-action btn-accept">✅ Accept</button>
+                            </form>
+                            <form method="POST" action="{% url 'update_purchase_request' request.id %}" style="display: inline;">
+                                {% csrf_token %}
+                                <input type="hidden" name="status" value="rejected">
+                                <button type="submit" class="btn-action btn-reject">❌ Reject</button>
+                            </form>
+                        {% endif %}
+                        
+                         <div>
+                    <a href="{% url 'seller_chat' request.product.id request.customer.user.id %}"
+                       style="
+                        padding:10px 20px;
+                        background:#667eea;
+                        color:white;
+                        border-radius:6px;
+                        text-decoration:none;
+                        font-weight:600;">
+                        💬 Chat with Customer
+                    </a>
+                </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    {% else %}
+        <div class="empty-state">
+            <div class="empty-icon">📭</div>
+            <h3>No Purchase Requests Yet</h3>
+            <p>You don't have any purchase requests at the moment. Once customers show interest in your products, their requests will appear here.</p>
+        </div>
+    {% endif %}
+</div>
+
+<script>
+    function filterRequests(status) {
+        const cards = document.querySelectorAll('.request-card');
+        const buttons = document.querySelectorAll('.tab-btn');
+
+        // Update active button
+        buttons.forEach(btn => btn.classList.remove('active'));
+        event.target.classList.add('active');
+
+        // Filter cards
+        cards.forEach(card => {
+            if (status === 'all' || card.dataset.status === status) {
+                card.style.display = '';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    }
+</script>
+
+{% endblock %}

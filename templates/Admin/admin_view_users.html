@@ -1,0 +1,40 @@
+{% extends 'Admin/admin_home.html' %}
+{% block content %}
+
+<div class="slider-area">
+    <div class="single-slider d-flex align-items-center justify-content-center"
+         style="height:120px; background:#f8f9fa;">
+        <h2 style="margin:0;">All Users</h2>
+    </div>
+</div>
+
+<section style="padding:40px 0;">
+    <div class="container">
+        <table class="table table-bordered table-striped">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Image</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in users %}
+                <tr>
+                    <td>{{ i.name }}</td>
+                    <td>
+                        <img src="/static/media/{{ i.image }}" width="60">
+                    </td>
+                    <td>{{ i.phone }}</td>
+                    <td>{{ i.email }}</td>
+                    <td>{{ i.address }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'Seller/seller_home.html' %}
+{% load static %}
+
+{% block content %}
+
+<div class="container mt-5">
+    <div class="card shadow-lg p-4">
+        <h3 class="text-center mb-4 text-primary">Add Mobile for Sale</h3>
+
+        <form method="POST" enctype="multipart/form-data" id="productForm">
+            {% csrf_token %}
+
+            <div class="row">
+
+                <!-- BRAND -->
+                <div class="col-md-6 mb-3">
+                    <label>Brand</label>
+                    <select class="form-select" name="brand" required>
+                        <option value="">Select Brand</option>
+
+                        <!-- 🔥 REPLACE WITH YOUR CSV VALUES -->
+                        <option value="Apple">Apple</option>
+                        <option value="Samsung">Samsung</option>
+                        <option value="Xiaomi">Xiaomi</option>
+                        <option value="OnePlus">OnePlus</option>
+                        <option value="Realme">Realme</option>
+
+                    </select>
+                </div>
+
+                <!-- MODEL -->
+                <div class="col-md-6 mb-3">
+                    <label>Model</label>
+                    <select class="form-select" name="model_name" required>
+                        <option value="">Select Model</option>
+
+                        <!-- 🔥 FROM CSV -->
+                        <option value="iPhone 11">iPhone 11</option>
+                        <option value="iPhone 12">iPhone 12</option>
+                        <option value="Galaxy S21">Galaxy S21</option>
+                        <option value="Galaxy S22">Galaxy S22</option>
+                        <option value="Redmi Note 10">Redmi Note 10</option>
+                        <option value="OnePlus 9">OnePlus 9</option>
+
+                    </select>
+                </div>
+
+                <!-- RAM -->
+                <div class="col-md-6 mb-3">
+                    <label>RAM (GB)</label>
+                    <select class="form-select" name="ram_gb" required>
+                        <option value="">Select RAM</option>
+
+                        <!-- 🔥 FROM CSV -->
+                        <option value="2">2 GB</option>
+                        <option value="3">3 GB</option>
+                        <option value="4">4 GB</option>
+                        <option value="6">6 GB</option>
+                        <option value="8">8 GB</option>
+                        <option value="12">12 GB</option>
+
+                    </select>
+                </div>
+
+                <!-- STORAGE -->
+                <div class="col-md-6 mb-3">
+                    <label>Storage (GB)</label>
+                    <select class="form-select" name="storage_gb" required>
+                        <option value="">Select Storage</option>
+
+                        <!-- 🔥 FROM CSV -->
+                        <option value="16">16 GB</option>
+                        <option value="32">32 GB</option>
+                        <option value="64">64 GB</option>
+                        <option value="128">128 GB</option>
+                        <option value="256">256 GB</option>
+                        <option value="512">512 GB</option>
+
+                    </select>
+                </div>
+
+                <!-- OTHER -->
+                <div class="col-md-6 mb-3">
+                    <label>Battery Health (%)</label>
+                    <input type="number" class="form-control" name="battery_health" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Age (Years)</label>
+                    <input type="number" class="form-control" name="age_years" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Original Price (₹)</label>
+                    <input type="number" class="form-control" name="original_price" required>
+                </div>
+
+                <div class="col-md-6 mb-3">
+                    <label>Condition</label>
+                    <select class="form-select" name="condition">
+                        <option value="Like New">Like New</option>
+                        <option value="Good">Good</option>
+                        <option value="Fair">Fair</option>
+                        <option value="Poor">Poor</option>
+                    </select>
+                </div>
+
+                <!-- PREDICTED PRICE -->
+                <div class="col-md-12 mb-3">
+                    <label>Predicted Price</label>
+                    <input type="text" id="predicted_price"
+                           class="form-control bg-light text-success fw-bold"
+                           readonly>
+                </div>
+
+                <!-- IMAGE -->
+                <div class="col-md-12 mb-3">
+                    <label>Upload Image</label>
+                    <input type="file" class="form-control" name="image">
+                </div>
+
+                <div class="col-md-12 text-center">
+                    <button class="btn btn-primary px-5">Add Product</button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- 🔥 PRICE PREDICTION -->
+<script>
+document.querySelectorAll("#productForm input, #productForm select").forEach(el => {
+    el.addEventListener("change", getPrice);
+});
+
+function getPrice(){
+
+    let form = document.getElementById("productForm");
+    let formData = new FormData(form);
+
+    fetch("{% url 'predict_price' %}", {
+        method: "POST",
+        headers: {
+            "X-CSRFToken": "{{ csrf_token }}"
+        },
+        body: formData
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.price){
+            document.getElementById("predicted_price").value = "₹ " + data.price;
+        }
+    });
+}
+</script>
+
+{% endblock %}

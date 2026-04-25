@@ -1,0 +1,52 @@
+{% extends 'Seller/seller_home.html' %}
+{% block content %}
+
+<div class="container mt-5">
+    <h2 class="text-center mb-4">📦 Paid Orders</h2>
+
+    {% if pro %}
+    <div class="row g-2 justify-content-center">
+        {% for order in pro %}
+        <div class="col-12 col-sm-6 col-md-4 col-lg-3 mb-2 d-flex align-items-stretch">
+            <div class="card shadow-sm p-2 w-100" style="font-size:0.89rem; max-width:180px; min-width:120px; border-radius:16px;">
+                <!-- Product Image -->
+                <img src="{{ order.product.image.url }}" class="card-img-top mx-auto d-block rounded-top-3" 
+                     style="height:70px; width:100%; object-fit:cover;">
+
+                <div class="card-body p-2">
+                    <h6 class="card-title mb-1 text-primary fw-semibold" style="font-size:0.98em;">{{ order.product.brand }} {{ order.product.model_name }}</h6>
+                    <div class="mb-1"><span class="fw-semibold">Customer:</span> {{ order.customer.name }}</div>
+                    <div class="mb-1"><span class="fw-semibold">Price Paid:</span> ₹{{ order.product.predicted_price }}</div>
+                    <div class="mb-1"><span class="fw-semibold">Payment Status:</span> <span class="badge bg-success">Paid</span></div>
+                    <div class="mb-1"><span class="fw-semibold">Delivery Status:</span>
+                        {% if order.delivery_status == 'delivered' %}
+                            <span class="badge bg-success">Delivered</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Not Delivered</span>
+                        {% endif %}
+                    </div>
+                </div>
+                <div class="card-footer bg-white border-0 p-2">
+                    {% if order.delivery_status == 'not_delivered' %}
+                        <a href="{% url 'mark_delivered' order.id %}" 
+                           class="btn btn-primary btn-sm w-100 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-1" style="font-size:0.93em;">
+                           <span style="font-size:1.1em;">🚚</span> Mark as Delivered
+                        </a>
+                    {% else %}
+                        <button class="btn btn-success btn-sm w-100 rounded-pill fw-semibold d-flex align-items-center justify-content-center gap-1" style="font-size:0.93em;" disabled>
+                            <span style="font-size:1.1em;">✅</span> Delivered
+                        </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+        <div class="alert alert-info text-center">
+            No paid orders available.
+        </div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,88 @@
+{% extends 'Admin/admin_home.html' %}
+{% block content %}
+
+<div class="slider-area">
+    <div class="single-slider d-flex align-items-center justify-content-center"
+         style="height:120px; background:#f8f9fa;">
+        <h2 style="margin:0;">All Sellers</h2>
+    </div>
+</div>
+
+<section style="padding:40px 0;">
+    <div class="container">
+        <table class="table table-bordered table-striped text-center">
+            <thead class="table-dark">
+                <tr>
+                    <th>Name</th>
+                    <th>Image</th>
+                    <th>Proof</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th>Status</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for i in sellers %}
+                <tr>
+                    <td>{{ i.name }}</td>
+
+                    <!-- Image -->
+                    <td>
+                        {% if i.image %}
+                            <img src="{{ i.image.url }}" width="60" height="60">
+                        {% else %}
+                            No Image
+                        {% endif %}
+                    </td>
+
+                    <!-- Proof -->
+                    <td>
+                        {% if i.proof %}
+                            <a href="{{ i.proof.url }}" target="_blank" class="btn btn-primary btn-sm">
+                                View Proof
+                            </a>
+                        {% else %}
+                            No Proof
+                        {% endif %}
+                    </td>
+
+                    <td>{{ i.phone }}</td>
+                    <td>{{ i.email }}</td>
+                    <td>{{ i.address }}</td>
+
+                    <!-- Status -->
+                    <td>
+                        {% if i.user.is_active %}
+                            <span class="badge bg-success">Active</span>
+                        {% else %}
+                            <span class="badge bg-danger">Inactive</span>
+                        {% endif %}
+                    </td>
+
+                    <!-- Action -->
+                    <td>
+                        <form method="POST" action="{% url 'toggle_seller_status' i.user.id %}">
+                            {% csrf_token %}
+                            
+                            {% if i.user.is_active %}
+                                <button type="submit" class="btn btn-danger btn-sm">
+                                    Deactivate
+                                </button>
+                            {% else %}
+                                <button type="submit" class="btn btn-success btn-sm">
+                                    Activate
+                                </button>
+                            {% endif %}
+                        </form>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</section>
+
+{% endblock %}

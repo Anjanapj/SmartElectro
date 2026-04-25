@@ -1,0 +1,325 @@
+{% extends 'User/user_home.html' %}
+
+{% block content %}
+
+<style>
+    .requests-section {
+        padding: 40px 20px;
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        min-height: 100vh;
+    }
+
+    .section-header {
+        text-align: center;
+        margin-bottom: 40px;
+        padding-bottom: 20px;
+        border-bottom: 3px solid #2c3e50;
+    }
+
+    .section-header h2 {
+        font-size: 2.3em;
+        color: #2c3e50;
+        font-weight: 700;
+        margin: 0;
+    }
+
+    .section-header p {
+        color: #7f8c8d;
+        font-size: 1.1em;
+        margin-top: 8px;
+    }
+
+    .filter-tabs {
+        display: flex;
+        gap: 10px;
+        justify-content: center;
+        margin-bottom: 30px;
+        flex-wrap: wrap;
+    }
+
+    .tab-btn {
+        padding: 10px 22px;
+        border: 2px solid #bdc3c7;
+        background: white;
+        border-radius: 25px;
+        cursor: pointer;
+        font-weight: 600;
+        color: #34495e;
+        transition: 0.3s;
+    }
+
+    .tab-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+    }
+
+    .tab-btn.active {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border: none;
+    }
+
+    .requests-container {
+        max-width: 1100px;
+        margin: auto;
+        display: flex;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    .request-card {
+        background: white;
+        border-radius: 12px;
+        padding: 25px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        border-left: 6px solid #667eea;
+        transition: 0.3s;
+    }
+
+    .request-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 8px 25px rgba(0,0,0,0.15);
+    }
+
+    .request-card.pending { border-left-color: #f39c12; }
+    .request-card.accepted { border-left-color: #27ae60; }
+    .request-card.rejected { border-left-color: #e74c3c; }
+    .request-card.cancelled { border-left-color: #7f8c8d; opacity: 0.8; }
+
+    .request-header {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        margin-bottom: 15px;
+        border-bottom: 1px solid #ecf0f1;
+        padding-bottom: 15px;
+    }
+
+    .product-info h3 {
+        margin: 0;
+        color: #2c3e50;
+        font-size: 1.4em;
+    }
+
+    .product-specs {
+        margin-top: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        font-size: 0.95em;
+        color: #555;
+    }
+
+    .spec-label {
+        font-weight: bold;
+        color: #34495e;
+    }
+
+    .status-badge {
+        padding: 7px 15px;
+        border-radius: 20px;
+        font-weight: 600;
+        font-size: 0.85em;
+        text-transform: uppercase;
+    }
+
+    .status-pending { background: #fff3cd; color: #856404; }
+    .status-accepted { background: #d4edda; color: #155724; }
+    .status-rejected { background: #f8d7da; color: #721c24; }
+    .status-cancelled { background: #e2e3e5; color: #383d41; }
+
+    .message-box {
+        background: #f8f9fa;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 12px;
+        border-left: 4px solid #667eea;
+    }
+
+    .seller-info {
+        background: #f4f6f8;
+        padding: 12px;
+        border-radius: 8px;
+        margin-top: 15px;
+        font-size: 0.95em;
+    }
+
+    .request-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-top: 20px;
+        flex-wrap: wrap;
+        gap: 10px;
+        border-top: 1px solid #ecf0f1;
+        padding-top: 15px;
+    }
+
+    .btn-action {
+        padding: 9px 18px;
+        border-radius: 6px;
+        border: none;
+        font-weight: 600;
+        cursor: pointer;
+        text-decoration: none;
+        color: white;
+        transition: 0.3s;
+    }
+
+    .btn-view {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+
+    .btn-pay {
+        background: linear-gradient(135deg, #27ae60 0%, #2ecc71 100%);
+    }
+
+    .btn-cancel {
+        background: #e74c3c;
+    }
+
+    .btn-action:hover {
+        transform: translateY(-2px);
+        opacity: 0.95;
+    }
+
+    .empty-state {
+        text-align: center;
+        background: white;
+        padding: 60px 20px;
+        border-radius: 12px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+</style>
+
+<div class="requests-section">
+    <div class="section-header">
+        <h2>📋 My Purchase Requests</h2>
+        <p>Track all your product purchase requests</p>
+    </div>
+
+```
+{% if purchase_requests %}
+
+<!-- FILTER BUTTONS -->
+<div class="filter-tabs">
+    <button class="tab-btn active" onclick="filterRequests(event,'all')">All</button>
+    <button class="tab-btn" onclick="filterRequests(event,'pending')">⏳ Pending</button>
+    <button class="tab-btn" onclick="filterRequests(event,'accepted')">✅ Accepted</button>
+    <button class="tab-btn" onclick="filterRequests(event,'rejected')">❌ Rejected</button>
+    <button class="tab-btn" onclick="filterRequests(event,'cancelled')">🚫 Cancelled</button>
+    <button class="tab-btn" onclick="filterRequests(event,'delivered')">📦 Delivered</button>
+</div>
+
+<div class="requests-container">
+    {% for request in purchase_requests %}
+    <div class="request-card {{ request.status }}{% if request.delivery_status == 'delivered' %} delivered{% endif %}" data-status="{{ request.status }}{% if request.delivery_status == 'delivered' %} delivered{% endif %}">
+        
+        <div class="request-header">
+            <div class="product-info">
+                <h3>{{ request.product.brand }} {{ request.product.model_name }}</h3>
+                <div class="product-specs">
+                    <div><span class="spec-label">RAM:</span> {{ request.product.ram_gb }} GB</div>
+                    <div><span class="spec-label">Storage:</span> {{ request.product.storage_gb }} GB</div>
+                    <div><span class="spec-label">Price:</span> ₹{{ request.product.predicted_price }}</div>
+                </div>
+            </div>
+
+            <span class="status-badge status-{{ request.status }}">
+                {{ request.get_status_display }}
+            </span>
+            {% if request.delivery_status == 'delivered' %}
+            <span class="status-badge status-delivered" style="background:#d1f7c4; color:#1e824c; margin-left:8px;">Delivered</span>
+            {% endif %}
+        </div>
+
+        {% if request.message %}
+        <div class="message-box">
+            <strong>Your Message:</strong> {{ request.message }}
+        </div>
+        {% endif %}
+
+        <div class="seller-info">
+            <strong>Seller Details:</strong><br>
+            Name: {{ request.seller.name }} <br>
+            Email: {{ request.seller.email }} <br>
+            Phone: {{ request.seller.phone }}
+        </div>
+
+        <div class="request-footer">
+            <div>
+                📅 {{ request.created_at|date:"d M Y, H:i" }}
+            </div>
+
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+                
+                <!-- VIEW PRODUCT -->
+                {% comment %} <a href="{% url 'product_detail' request.product.id %}" 
+                   class="btn-action btn-view">
+                    👁 View Product
+                </a> {% endcomment %}
+
+                <!-- PAYMENT BUTTON (ONLY IF ACCEPTED) -->
+                {% if request.status == 'accepted' and request.payment_status == 'unpaid' %}
+<a href="{% url 'payment_page' request.id %}" class="btn-pay">
+    💳 Make Payment
+</a>
+{% elif request.payment_status == 'paid' %}
+<button class="btn-pay" style="background: green; cursor: not-allowed;">
+    ✅ Paid
+</button>
+{% endif %}
+
+                <!-- CANCEL BUTTON (ONLY IF PENDING) -->
+                {% if request.status == 'pending' %}
+                <form method="POST" 
+                      action="{% url 'cancel_purchase_request' request.id %}">
+                    {% csrf_token %}
+                    <button type="submit" class="btn-action btn-cancel">
+                        Cancel Request
+                    </button>
+                </form>
+                {% endif %}
+
+            </div>
+        </div>
+
+    </div>
+    {% endfor %}
+</div>
+
+{% else %}
+<div class="empty-state">
+    <h3>📭 No Purchase Requests Yet</h3>
+    <p>You have not sent any purchase requests.</p>
+    <a href="{% url 'user_view_products' %}" class="btn-action btn-view" style="margin-top:20px; display:inline-block;">
+        Browse Products
+    </a>
+</div>
+{% endif %}
+```
+
+</div>
+
+
+<script>
+function filterRequests(event, status) {
+    const cards = document.querySelectorAll('.request-card');
+    const buttons = document.querySelectorAll('.tab-btn');
+
+    buttons.forEach(btn => btn.classList.remove('active'));
+    event.target.classList.add('active');
+
+    cards.forEach(card => {
+        if (status === 'all') {
+            card.style.display = 'block';
+        } else if (status === 'delivered') {
+            card.style.display = card.classList.contains('delivered') ? 'block' : 'none';
+        } else {
+            card.style.display = card.dataset.status.split(' ').includes(status) ? 'block' : 'none';
+        }
+    });
+}
+</script>
+
+{% endblock %}
